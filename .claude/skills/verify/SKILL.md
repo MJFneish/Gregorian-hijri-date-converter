@@ -7,7 +7,9 @@ description: This project's verification policy — read before running the Andr
 
 Outside feature work, **don't run tests, builds or emulator runs unless the user asks** ("test it",
 "build it"). Inside the per-feature release cycle (`~/.claude/CLAUDE.md`, "Personal APK projects"),
-testing is part of every feature: unit tests + the emulator for Android, CI for iOS.
+testing is part of every feature: unit tests + the emulator for Android. iOS is tested by CI only
+every 10th version — the tag of an `x.y1.0` release (v2.1.0, v2.11.0, …) — or when the user asks
+for a run (`gh workflow run CI -f ios=true`); in between, say which version will first test it.
 
 ## Match the check to the change
 
@@ -26,8 +28,9 @@ testing is part of every feature: unit tests + the emulator for Android, CI for 
   other sessions use other emulators; always `adb -s emulator-5560`), take the minimum screenshots
   after the feature is done, in English and Arabic, light and dark only where the change touches
   them.
-- **iOS UI**: push, wait for the CI `ios` job, download the `ios-screenshots` artifact (GitHub API
-  with the git credential token) and look at it. Nothing iOS can be checked on this machine.
+- **iOS UI**: on a version whose tag runs the CI `ios` job (or a run the user asked for), wait for
+  it, download the `ios-screenshots` artifact (kept 3 days; GitHub API with the git credential
+  token) and look at it. Nothing iOS can be checked on this machine.
 - **Release APK**: `yarn build:apk` in `android/` (R8 minification catches what debug builds don't).
 
 ## Related

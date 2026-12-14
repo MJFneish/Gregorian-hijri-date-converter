@@ -21,7 +21,11 @@ v1 (React Native CLI 0.87, TypeScript) was removed when v2 was ported; it's in g
 Kotlin for Android, Swift for iOS, tested on both. This machine is Windows with no Xcode, so **iOS is
 built and tested only on GitHub Actions macOS runners** (`.github/workflows/ci.yml`: `swift test`,
 then an XcodeGen + `xcodebuild test` UI smoke test whose screenshots are uploaded as an artifact).
-Say so when an iOS part can only be checked there.
+**The `ios` job runs only every 10th version** (the user's rule for all their projects, since
+2026-12-14): on the tag of an `x.y1.0` release — v2.1.0, then v2.11.0, v2.21.0 … — or by hand when
+the user asks (`gh workflow run CI -f ios=true`). Between them a feature's iOS part is written but
+not built: say which version will first test it ("iOS untested until v2.11.0"). Artifacts are kept
+3 days.
 
 See [`TODO.md`](./TODO.md) for the phased checklist (source of truth for "what's done").
 
@@ -94,7 +98,7 @@ yarn generate:moon      # moon texture -> Android drawables + iOS asset catalog
 ```
 
 **Release routine** (the user's standing order): each feature is built on both apps, tested
-(Android: unit tests + emulator; iOS: CI), committed and pushed; then `yarn bump` (feature → minor,
+(Android: unit tests + emulator; iOS: CI, at every 10th version), committed and pushed; then `yarn bump` (feature → minor,
 fix → patch; `pre` during the v2 port), the bump committed, tagged `v<version>` and pushed, and a
 GitHub release titled with the version (`yarn release`). One APK at the end of a round of features.
 

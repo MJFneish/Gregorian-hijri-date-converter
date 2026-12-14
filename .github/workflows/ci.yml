@@ -1,18 +1,25 @@
 name: CI
 
-# Unit tests of both apps on every push to develop and to ci/** (work in progress), and on PRs —
-# Android (android/, Kotlin) on Linux, iOS (ios/, Swift) on macOS — plus an iOS UI smoke test whose
-# screenshots are uploaded (the iOS app can't be built on the development machine). The Android
-# release APK builds only on demand (Actions → CI → Run workflow); releases are built locally with
-# `yarn build:apk` in android/.
+# Android (android/, Kotlin) unit tests on every push to develop and on PRs, on Linux. iOS (ios/,
+# Swift) on macOS — `swift test` plus a UI smoke test whose screenshots are uploaded (the iOS app
+# can't be built on the development machine).
+# iOS runs only every 10th version — on the tag of a x.y1.0 release (v2.1.0, v2.11.0, v2.21.0, …) —
+# or when run by hand (Actions → CI → Run workflow, "Run the iOS job"; `gh workflow run CI -f ios=true`):
+# the user's rule for all their projects, to keep Actions minutes and storage in the free plan.
+# The Android release APK builds only on demand; releases are built locally with `yarn build:apk`.
 on:
   push:
-    branches: [develop, 'ci/**']
+    branches: [develop]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
     inputs:
       build_apk:
         description: Also build the Android release APK (uploaded as a workflow artifact)
+        type: boolean
+        default: false
+      ios:
+        description: Run the iOS job
         type: boolean
         default: false
 
@@ -22,7 +29,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
+  # The tag's commit was already checked when its branch was pushed.
   android:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,6 +47,7 @@ jobs:
 
   # Both apps carry identical copies of the strings.
   shared-data:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -51,6 +61,11 @@ jobs:
 
   # No Xcode on the development machine (Windows): the iOS app is built and tested here.
   ios:
+    # A version tag ends in "1.0" exactly when its patch is 0 and its minor ends in 1 (v2.11.0 yes;
+    # v2.10.0, v2.11.1, v2.11.10 no) — expressions have no modulo.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.ios) ||
+      (github.ref_type == 'tag' && endsWith(github.ref_name, '1.0'))
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -88,18 +103,21 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | $FORMAT
+      # Artifacts are kept 3 days (also the repo's maximum): the account has 0.5 GB of storage.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ios-screenshots
           path: ~/hijri-screenshots
           if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: ios-xcresult
           path: ios/build/HijriConverter.xcresult
           if-no-files-found: ignore
+          retention-days: 3
 
   apk:
     if: github.event_name == 'workflow_dispatch' && inputs.build_apk
@@ -129,4 +147,4 @@ jobs:
         with:
           name: ${{ steps.name.outputs.file }}
           path: ${{ steps.name.outputs.file }}.apk
-          retention-days: 30
+          retention-days: 3
