@@ -61,11 +61,9 @@ jobs:
 
   # No Xcode on the development machine (Windows): the iOS app is built and tested here.
   ios:
-    # A version tag ends in "1.0" exactly when its patch is 0 and its minor ends in 1 (v2.11.0 yes;
-    # v2.10.0, v2.11.1, v2.11.10 no) — expressions have no modulo.
-    if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.ios) ||
-      (github.ref_type == 'tag' && endsWith(github.ref_name, '1.0'))
+    # Paused by the owner (2026-12-16): the iOS job never starts by itself (it ran on x.y1.0 tags) —
+    # only by hand, Actions → CI → Run workflow → "ios", until they say otherwise. macOS minutes count 10×.
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
     runs-on: macos-15
     timeout-minutes: 60
     steps:
