@@ -11,6 +11,10 @@ testing is part of every feature: unit tests + the emulator for Android. iOS is 
 every 10th version — the tag of an `x.y1.0` release (v2.1.0, v2.11.0, …) — or when the user asks
 for a run (`gh workflow run CI -f ios=true`); in between, say which version will first test it.
 
+**Paused (the owner, 2026-12-16): the `ios` CI job doesn't run at all — not on tags, and never started
+by Claude — until the owner says iOS testing can resume (`~/.claude/CLAUDE.md`). Write the iOS code and say
+"iOS untested — iOS CI is paused". What follows is the rule once it resumes.**
+
 ## Match the check to the change
 
 - **Calendar engine** (Kotlin `core/**`, Swift `HijriCore`, `android/scripts/build-hijri-tables.js`,

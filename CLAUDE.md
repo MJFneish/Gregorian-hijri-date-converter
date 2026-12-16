@@ -21,6 +21,10 @@ v1 (React Native CLI 0.87, TypeScript) was removed when v2 was ported; it's in g
 Kotlin for Android, Swift for iOS, tested on both. This machine is Windows with no Xcode, so **iOS is
 built and tested only on GitHub Actions macOS runners** (`.github/workflows/ci.yml`: `swift test`,
 then an XcodeGen + `xcodebuild test` UI smoke test whose screenshots are uploaded as an artifact).
+**Paused (the owner, 2026-12-16): the `ios` CI job doesn't run at all — not on tags, and never started
+by Claude — until the owner says iOS testing can resume (`~/.claude/CLAUDE.md`). Write the iOS code and say
+"iOS untested — iOS CI is paused". What follows is the rule once it resumes.**
+
 **The `ios` job runs only every 10th version** (the user's rule for all their projects, since
 2026-12-14): on the tag of an `x.y1.0` release — v2.1.0, then v2.11.0, v2.21.0 … — or by hand when
 the user asks (`gh workflow run CI -f ios=true`). Between them a feature's iOS part is written but
