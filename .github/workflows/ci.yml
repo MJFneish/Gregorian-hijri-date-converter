@@ -1,17 +1,10 @@
 name: CI
 
-# Android (android/, Kotlin) unit tests on every push to develop and on PRs, on Linux. iOS (ios/,
-# Swift) on macOS — `swift test` plus a UI smoke test whose screenshots are uploaded (the iOS app
-# can't be built on the development machine).
-# iOS runs only every 10th version — on the tag of a x.y1.0 release (v2.1.0, v2.11.0, v2.21.0, …) —
-# or when run by hand (Actions → CI → Run workflow, "Run the iOS job"; `gh workflow run CI -f ios=true`):
-# the user's rule for all their projects, to keep Actions minutes and storage in the free plan.
-# The Android release APK builds only on demand; releases are built locally with `yarn build:apk`.
+# Runs only by hand (Actions → CI → Run workflow, or `gh workflow run CI`; `-f ios=true` for the iOS job) — the user's
+# choice (2026-12-26): no runs on pushes, tags or pull requests. Tests run on the development machine.
+# Jobs: Android (android/, Kotlin) unit tests on Linux; iOS (ios/, Swift) on macOS only with "Run the iOS job" ticked (macOS
+# minutes count 10x on the free plan); the Android release APK only with "build_apk" ticked. Releases are built locally.
 on:
-  push:
-    branches: [develop]
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
     inputs:
       build_apk:
@@ -23,7 +16,7 @@ on:
         type: boolean
         default: false
 
-# A newer push supersedes an older push's checks, but never cancels a requested APK build.
+# A newer run on the same branch replaces an older one, unless it was run by hand.
 concurrency:
   group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
